@@ -345,16 +345,15 @@ def render_painel(
     ), row=2, col=1)
 
     fig.update_layout(
-        height=580,
+        height=550,
         plot_bgcolor="#131722",
         paper_bgcolor="#131722",
-        font=dict(color="#d1d4dc", size=12),
+        font=dict(color="#ffffff", size=13),
         xaxis_rangeslider_visible=False,
         hovermode="x unified",
-        margin=dict(l=10, r=85, t=25, b=20),
+        margin=dict(l=5, r=45, t=25, b=20),
         legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="left", x=0)
     )
-
     fig.update_xaxes(
         showgrid=True, gridcolor="#1e222d", zeroline=False, fixedrange=True,
         rangebreaks=[dict(bounds=["sat", "mon"])] if interval_str == "1d" else []
