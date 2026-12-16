@@ -356,14 +356,14 @@ def render_painel(
     )
 
     fig.update_xaxes(
-        showgrid=True, gridcolor="#1e222d", zeroline=False,
+        showgrid=True, gridcolor="#1e222d", zeroline=False, fixedrange=True,
         rangebreaks=[dict(bounds=["sat", "mon"])] if interval_str == "1d" else []
     )
     fig.update_yaxes(
-        showgrid=True, gridcolor="#1e222d", zeroline=False, side="right"
+        showgrid=True, gridcolor="#1e222d", zeroline=False, side="right", fixedrange=True
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
     # --- BLOCO DE ANÁLISE ABAIXO DO GRÁFICO ---
     st.subheader(f"Análise ({tf_label})")
