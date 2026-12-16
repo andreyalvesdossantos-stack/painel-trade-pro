@@ -363,7 +363,7 @@ def render_painel(
         showgrid=True, gridcolor="#1e222d", zeroline=False, side="right", fixedrange=True
     )
 
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(fig, use_container_width=True, config={"staticPlot": True})
 
     # --- BLOCO DE ANÁLISE ABAIXO DO GRÁFICO ---
     st.subheader(f"Análise ({tf_label})")
