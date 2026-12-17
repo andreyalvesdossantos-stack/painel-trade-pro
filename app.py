@@ -158,6 +158,50 @@ auto_att = c_auto.checkbox("Auto-atualizar (60s)", value=False)
 f1, f2 = st.columns([1, 1])
 exigir_vol = f1.checkbox("Exigir Volume > MM21", value=False)
 exigir_espaco = f2.checkbox("Exigir espaço até Alvo 1", value=True)
+# --- WATCHLIST RÁPIDA (GRADE 4x2 TRAVADA NA HORIZONTAL) ---
+watchlist = ["PINE4", "ABEV3", "ALPA4", "BBDC4", "WEGE3", "COGN3", "JHSF3", "DIRR3"]
+
+cols_l1 = st.columns(4)
+for idx in range(4):
+    papel = watchlist[idx]
+    tipo = "primary" if st.session_state.ticker_ativo == papel else "secondary"
+    cols_l1[idx].button(papel, key=f"wl_{papel}", type=tipo, use_container_width=True, on_click=selecionar_papel, args=(papel,))
+
+cols_l2 = st.columns(4)
+for idx in range(4, 8):
+    papel = watchlist[idx]
+    tipo = "primary" if st.session_state.ticker_ativo == papel else "secondary"
+    cols_l2[idx - 4].button(papel, key=f"wl_{papel}", type=tipo, use_container_width=True, on_click=selecionar_papel, args=(papel,))
+
+# --- BUSCA + TEMPO GRÁFICO COMPACTOS ---
+with st.form(key="form_ticker", clear_on_submit=False):
+    f_col1, f_col2 = st.columns([3, 1.2])
+    digitado = f_col1.text_input(
+        "Buscar ticker",
+        value=st.session_state.ticker_ativo,
+        placeholder="🔍 Buscar ticker (ex: PETR4)...",
+        label_visibility="collapsed"
+    )
+    buscar_btn = f_col2.form_submit_button("Buscar", use_container_width=True)
+
+if buscar_btn or (digitado and digitado.upper().strip() != st.session_state.ticker_ativo):
+    limpo = (digitado or "").upper().strip().replace(".SA", "")
+    if limpo:
+        st.session_state.ticker_ativo = limpo
+
+acao = st.session_state.ticker_ativo
+
+# --- CONTROLES PRINCIPAIS ---
+tempo = st.radio("Gráfico", ["Diário", "Semanal", "Mensal"], horizontal=True, label_visibility="collapsed")
+
+c_qtd, c_auto = st.columns([1.5, 1.5])
+qtd_acao = int(c_qtd.number_input("Qtd. de Ações", min_value=1, value=100, step=50))
+auto_att = c_auto.checkbox("Auto-atualizar (60s)", value=False)
+
+# --- FILTROS DE SINAL ---
+f1, f2 = st.columns([1, 1])
+exigir_vol = f1.checkbox("Exigir Volume > MM21", value=False)
+exigir_espaco = f2.checkbox("Exigir espaço até Alvo 1", value=True)
 
 intervalo, periodo = {
     "Diário": ("1d", "2y"),
