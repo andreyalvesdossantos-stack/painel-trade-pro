@@ -30,22 +30,21 @@ if st.query_params.get("acesso") != "liberado":
         else:
             st.error("Senha incorreta.")
     st.stop()
-st.markdown("""
+    st.markdown("""
 <style>
     header[data-testid="stHeader"], footer {display: none !important;}
     .block-container {
-        padding-top: 0.6rem !important;
+        padding-top: 0.5rem !important;
         padding-bottom: 1rem !important;
-        padding-left: 0.6rem !important;
-        padding-right: 0.6rem !important;
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
     }
     html, body, .stApp, [data-testid="stAppViewContainer"], section.main {
-        background-color: #0e1117 !important;
+        background-color: #0b0e14 !important;
         color: #f0f2f6 !important;
         overscroll-behavior-y: none !important;
-        overscroll-behavior: none !important;
     }
-    /* Faz as colunas dividirem a tela igualmente no celular sem cortar */
+    /* Trava colunas lado a lado no celular */
     [data-testid="stHorizontalBlock"] {
         display: flex !important;
         flex-direction: row !important;
@@ -57,53 +56,61 @@ st.markdown("""
         min-width: 0 !important;
         width: auto !important;
     }
-    /* Textos nítidos em branco */
-    label, .stCheckbox label p, [data-testid="stMetricLabel"], .stCaption {
-        color: #e6edf3 !important;
-        font-weight: 600 !important;
-        font-size: 13px !important;
+    /* Caixa de busca escura estilo TradingView (tira o fundo branco) */
+    div[data-baseweb="input"], div[data-baseweb="base-input"] {
+        background-color: #161b22 !important;
+        border: 1px solid #30363d !important;
+        border-radius: 8px !important;
     }
-    /* Cards das métricas (Preço, Suporte, Resistência, Vol) */
-    div[data-testid="metric-container"] {
-        background-color: #161b22;
-        border: 1px solid #30363d;
-        border-radius: 10px;
+    input[type="text"], input[type="number"] {
+        color: #ffffff !important;
+        background-color: #161b22 !important;
+        font-weight: 600 !important;
+    }
+    /* Caixinhas individuais para Preço, Suporte, Resistência e Volume */
+    [data-testid="stMetric"] {
+        background-color: #161b22 !important;
+        border: 1px solid #2b3139 !important;
+        border-radius: 10px !important;
         padding: 8px 6px !important;
     }
-    [data-testid="stMetricValue"] {
+    [data-testid="stMetricLabel"] p {
+        color: #8b949e !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stMetricValue"] div {
         color: #ffffff !important;
-        font-size: 15px !important;
+        font-size: 14px !important;
         font-weight: 700 !important;
     }
     /* Botões da grade 4x2 */
     div.stButton > button, div.stFormSubmitButton > button {
-        background-color: #1c212b;
+        background-color: #161b22 !important;
         color: #ffffff !important;
-        border: 1px solid #30363d;
-        border-radius: 8px;
-        padding: 0.4rem 0.1rem !important;
+        border: 1px solid #2b3139 !important;
+        border-radius: 8px !important;
+        padding: 0.35rem 0.1rem !important;
         font-size: 12px !important;
         font-weight: 700 !important;
         width: 100% !important;
     }
-    div.stButton > button:hover, div.stFormSubmitButton > button:hover, div.stButton > button[kind="primary"] {
+    div.stButton > button[kind="primary"] {
         background-color: #2962ff !important;
         border-color: #2962ff !important;
-        color: #ffffff !important;
     }
-    /* Botões Diário/Semanal/Mensal */
+    /* Botões Diário / Semanal / Mensal */
     div[role="radiogroup"] {
-        gap: 4px !important;
         background-color: #161b22;
-        padding: 6px;
+        padding: 4px;
         border-radius: 8px;
-        border: 1px solid #30363d;
+        border: 1px solid #2b3139;
         justify-content: space-around;
         width: 100%;
     }
-    div[role="radiogroup"] label p {
+    div[role="radiogroup"] label p, label, .stCheckbox label p {
         color: #ffffff !important;
-        font-size: 13px !important;
+        font-size: 12px !important;
         font-weight: 600 !important;
     }
 </style>
@@ -115,7 +122,7 @@ if "ticker_ativo" not in st.session_state:
 def selecionar_papel(papel: str):
     st.session_state.ticker_ativo = papel
 
-st.markdown("<h3 style='margin:0 0 8px 0; color:#ffffff; font-size:20px;'>📈 Painel Trade Pro</h3>", unsafe_allow_html=True)
+st.markdown("<div style='font-size:19px; font-weight:700; color:#ffffff; margin-bottom:8px;'>📈 Painel Trade Pro</div>", unsafe_allow_html=True)
 
 # --- WATCHLIST RÁPIDA (GRADE 4x2) ---
 watchlist = ["PINE4", "ABEV3", "ALPA4", "BBDC4", "WEGE3", "COGN3", "JHSF3", "DIRR3"]
@@ -132,13 +139,13 @@ for idx in range(4, 8):
     tipo = "primary" if st.session_state.ticker_ativo == papel else "secondary"
     cols_l2[idx - 4].button(papel, key=f"btn_bot_{papel}", type=tipo, use_container_width=True, on_click=selecionar_papel, args=(papel,))
 
-# --- BUSCA + TEMPO GRÁFICO ---
-with st.form(key="form_ticker_v2", clear_on_submit=False):
-    f_col1, f_col2 = st.columns([3, 1.2])
+# --- BUSCA ESCURA + TEMPO GRÁFICO ---
+with st.form(key="form_ticker_v3", clear_on_submit=False):
+    f_col1, f_col2 = st.columns([3, 1.1])
     digitado = f_col1.text_input(
         "Buscar ticker",
         value=st.session_state.ticker_ativo,
-        placeholder="🔍 Buscar ticker (ex: PETR4)...",
+        placeholder="🔍 Buscar ticker...",
         label_visibility="collapsed"
     )
     buscar_btn = f_col2.form_submit_button("Buscar", use_container_width=True)
@@ -150,15 +157,14 @@ if buscar_btn or (digitado and digitado.upper().strip() != st.session_state.tick
 
 acao = st.session_state.ticker_ativo
 
-# --- CONTROLES PRINCIPAIS ---
 tempo = st.radio("Gráfico", ["Diário", "Semanal", "Mensal"], horizontal=True, label_visibility="collapsed")
 
-qtd_mão = int(st.number_input("Qtd. de Ações", min_value=1, value=100, step=50))
-auto_att = st.checkbox("Auto-atualizar (60s)", value=False)
-
-# --- FILTROS DE SINAL ---
-exigir_vol = st.checkbox("Exigir Volume > MM21", value=False)
-exigir_espaco = st.checkbox("Exigir espaço até Alvo 1", value=True)
+# --- FILTROS RECOLHIDOS (PARA O GRÁFICO APARECER LOGO NA ABERTURA) ---
+with st.expander("⚙️ Configurações e Filtros de Sinal", expanded=False):
+    qtd_mão = int(st.number_input("Qtd. de Ações", min_value=1, value=100, step=50))
+    auto_att = st.checkbox("Auto-atualizar (60s)", value=False)
+    exigir_vol = st.checkbox("Exigir Volume > MM21", value=False)
+    exigir_espaco = st.checkbox("Exigir espaço até Alvo 1", value=True)
 intervalo, periodo = {
     "Diário": ("1d", "2y"),
     "Semanal": ("1wk", "10y"),
