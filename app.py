@@ -33,34 +33,75 @@ if st.query_params.get("acesso") != "liberado":
 st.markdown("""
 <style>
     header[data-testid="stHeader"], footer {display: none !important;}
-    .block-container {padding-top: 0.8rem !important; padding-bottom: 1rem !important;}
+    .block-container {
+        padding-top: 0.6rem !important;
+        padding-bottom: 1rem !important;
+        padding-left: 0.6rem !important;
+        padding-right: 0.6rem !important;
+    }
     .stApp {
-        background-color: #131722;
+        background-color: #0e1117;
         color: #f0f2f6;
     }
-    /* Corrige textos apagados (Diário, Semanal, Mensal, Preço, Suporte) */
-    label, .stRadio label, .stRadio div[role="radiogroup"] p, [data-testid="stMetricLabel"], .stCaption {
-        color: #ffffff !important;
+    /* Força colunas a ficarem lado a lado no celular (não empilha) */
+    [data-testid="stHorizontalBlock"] {
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+    }
+    [data-testid="column"] {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+    }
+    /* Textos nítidos em branco */
+    label, .stCheckbox label p, [data-testid="stMetricLabel"], .stCaption {
+        color: #e6edf3 !important;
         font-weight: 600 !important;
-        font-size: 14px !important;
+        font-size: 13px !important;
+    }
+    /* Cards das métricas (Preço, Suporte, Resistência, Vol) */
+    div[data-testid="metric-container"] {
+        background-color: #161b22;
+        border: 1px solid #30363d;
+        border-radius: 10px;
+        padding: 8px 6px !important;
     }
     [data-testid="stMetricValue"] {
         color: #ffffff !important;
-        font-size: 22px !important;
+        font-size: 16px !important;
+        font-weight: 700 !important;
     }
+    /* Botões da grade 4x2 */
     div.stButton > button, div.stFormSubmitButton > button {
-        background-color: #1e222d;
+        background-color: #1c212b;
         color: #ffffff !important;
-        border: 1px solid #2a2e39;
+        border: 1px solid #30363d;
         border-radius: 8px;
-        padding: 0.35rem 0.4rem;
-        font-size: 0.85rem;
-        font-weight: 600;
+        padding: 0.35rem 0.1rem !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
     }
     div.stButton > button:hover, div.stFormSubmitButton > button:hover, div.stButton > button[kind="primary"] {
         background-color: #2962ff !important;
         border-color: #2962ff !important;
         color: #ffffff !important;
+    }
+    /* Transforma Diário/Semanal/Mensal em botões modernos */
+    div[role="radiogroup"] {
+        gap: 4px !important;
+        background-color: #161b22;
+        padding: 4px;
+        border-radius: 8px;
+        border: 1px solid #30363d;
+    }
+    div[role="radiogroup"] label {
+        background-color: transparent;
+        padding: 4px 8px !important;
+        border-radius: 6px;
+        margin: 0 !important;
+    }
+    div[role="radiogroup"] label p {
+        color: #ffffff !important;
+        font-size: 12px !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -71,9 +112,10 @@ if "ticker_ativo" not in st.session_state:
 def selecionar_papel(papel: str):
     st.session_state.ticker_ativo = papel
 
-# --- WATCHLIST RÁPIDA (GRADE 4x2 COMPACTA) ---
+st.markdown("<h3 style='margin:0 0 8px 0; color:#ffffff; font-size:20px;'>📈 Painel Trade Pro</h3>", unsafe_allow_html=True)
+
+# --- WATCHLIST RÁPIDA (GRADE 4x2 TRAVADA NA HORIZONTAL) ---
 watchlist = ["PINE4", "ABEV3", "ALPA4", "BBDC4", "WEGE3", "COGN3", "JHSF3", "DIRR3"]
-st.caption("Watchlist rápida:")
 
 cols_l1 = st.columns(4)
 for idx in range(4):
@@ -87,13 +129,14 @@ for idx in range(4, 8):
     tipo = "primary" if st.session_state.ticker_ativo == papel else "secondary"
     cols_l2[idx - 4].button(papel, key=f"wl_{papel}", type=tipo, use_container_width=True, on_click=selecionar_papel, args=(papel,))
 
-# --- BUSCA LIVRE POR FORMULÁRIO (DIGITE E APERTE ENTER OU BUSCAR) ---
+# --- BUSCA + TEMPO GRÁFICO COMPACTOS ---
 with st.form(key="form_ticker", clear_on_submit=False):
-    f_col1, f_col2 = st.columns([3, 1])
+    f_col1, f_col2 = st.columns([3, 1.2])
     digitado = f_col1.text_input(
-        "Buscar ticker (ex.: PETR4, VALE3, ITUB4)",
+        "Buscar ticker",
         value=st.session_state.ticker_ativo,
-        placeholder="Digite o código da ação e aperte Enter...",
+        placeholder="🔍 Buscar ticker (ex: PETR4)...",
+        label_visibility="collapsed"
     )
     buscar_btn = f_col2.form_submit_button("Buscar", use_container_width=True)
 
@@ -105,14 +148,14 @@ if buscar_btn or (digitado and digitado.upper().strip() != st.session_state.tick
 acao = st.session_state.ticker_ativo
 
 # --- CONTROLES PRINCIPAIS ---
-c_tempo, c_qtd, c_auto = st.columns([2.2, 1.4, 1.2])
-tempo = c_tempo.radio("Gráfico", ["Diário", "Semanal", "Mensal"], horizontal=True)
-qtd_mão = int(c_qtd.number_input("Qtd. de Ações", min_value=1, value=100, step=50))
-c_qtd.caption("Quantidade de ações que você quer operar na simulação.")
+tempo = st.radio("Gráfico", ["Diário", "Semanal", "Mensal"], horizontal=True, label_visibility="collapsed")
+
+c_qtd, c_auto = st.columns([1.5, 1.5])
+qtd_acao = int(c_qtd.number_input("Qtd. de Ações", min_value=1, value=100, step=50))
 auto_att = c_auto.checkbox("Auto-atualizar (60s)", value=False)
 
 # --- FILTROS DE SINAL ---
-f1, f2, f3 = st.columns([1.3, 1.3, 2.4])
+f1, f2 = st.columns([1, 1])
 exigir_vol = f1.checkbox("Exigir Volume > MM21", value=False)
 exigir_espaco = f2.checkbox("Exigir espaço até Alvo 1", value=True)
 
