@@ -31,44 +31,61 @@ if st.query_params.get("acesso") != "liberado":
             st.error("Senha incorreta.")
     st.stop()
 st.markdown("""
-    <style>
+<style>
+    header[data-testid="stHeader"], footer {display: none !important;}
+    .block-container {padding-top: 0.8rem !important; padding-bottom: 1rem !important;}
     .stApp {
         background-color: #131722;
-        color: #d1d4dc;
+        color: #f0f2f6;
+    }
+    /* Corrige textos apagados (Diário, Semanal, Mensal, Preço, Suporte) */
+    label, .stRadio label, .stRadio div[role="radiogroup"] p, [data-testid="stMetricLabel"], .stCaption {
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 14px !important;
+    }
+    [data-testid="stMetricValue"] {
+        color: #ffffff !important;
+        font-size: 22px !important;
     }
     div.stButton > button, div.stFormSubmitButton > button {
         background-color: #1e222d;
-        color: #d1d4dc;
+        color: #ffffff !important;
         border: 1px solid #2a2e39;
-        padding: 0.25rem 0.6rem;
+        border-radius: 8px;
+        padding: 0.35rem 0.4rem;
         font-size: 0.85rem;
+        font-weight: 600;
     }
-    div.stButton > button:hover, div.stFormSubmitButton > button:hover {
-        border-color: #2962ff;
-        color: #ffffff;
+    div.stButton > button:hover, div.stFormSubmitButton > button:hover, div.stButton > button[kind="primary"] {
+        background-color: #2962ff !important;
+        border-color: #2962ff !important;
+        color: #ffffff !important;
     }
-    </style>
+</style>
 """, unsafe_allow_html=True)
 
 if "ticker_ativo" not in st.session_state:
     st.session_state.ticker_ativo = "PINE4"
 
-
 def selecionar_papel(papel: str):
     st.session_state.ticker_ativo = papel
 
-
-# --- WATCHLIST RÁPIDA ---
+# --- WATCHLIST RÁPIDA (GRADE 4x2 COMPACTA) ---
 watchlist = ["PINE4", "ABEV3", "ALPA4", "BBDC4", "WEGE3", "COGN3", "JHSF3", "DIRR3"]
 st.caption("Watchlist rápida:")
-cols_wl = st.columns(len(watchlist))
-for idx, papel in enumerate(watchlist):
-    cols_wl[idx].button(
-        papel,
-        use_container_width=True,
-        on_click=selecionar_papel,
-        args=(papel,),
-    )
+
+cols_l1 = st.columns(4)
+for idx in range(4):
+    papel = watchlist[idx]
+    tipo = "primary" if st.session_state.ticker_ativo == papel else "secondary"
+    cols_l1[idx].button(papel, key=f"wl_{papel}", type=tipo, use_container_width=True, on_click=selecionar_papel, args=(papel,))
+
+cols_l2 = st.columns(4)
+for idx in range(4, 8):
+    papel = watchlist[idx]
+    tipo = "primary" if st.session_state.ticker_ativo == papel else "secondary"
+    cols_l2[idx - 4].button(papel, key=f"wl_{papel}", type=tipo, use_container_width=True, on_click=selecionar_papel, args=(papel,))
 
 # --- BUSCA LIVRE POR FORMULÁRIO (DIGITE E APERTE ENTER OU BUSCAR) ---
 with st.form(key="form_ticker", clear_on_submit=False):
@@ -370,10 +387,20 @@ def render_painel(
     fig.update_yaxes(
         showgrid=True, gridcolor="#1e222d", zeroline=False, side="right", fixedrange=True
     )
+    @st.dialog(f"Gráfico Completo — {ticker} ({tf_label})", width="large")
+    def abrir_tela_cheia():
+        fig_cheia = go.Figure(fig)
+        fig_cheia.update_layout(height=600, dragmode="pan", margin=dict(l=5, r=45, t=20, b=20))
+        st.plotly_chart(fig_cheia, use_container_width=True, config={"displayModeBar": True, "scrollZoom": True})
 
+    col_vazio, col_btn_cheia = st.columns([3, 1.4])
+    with col_btn_cheia:
+        if st.button("⛶ Tela Cheia", use_container_width=True):
+            abrir_tela_cheia()
+
+    # Mantém o gráfico principal FIXO para não travar a rolagem da tela no celular
     st.plotly_chart(fig, use_container_width=True, config={"staticPlot": True})
-
-    # --- BLOCO DE ANÁLISE ABAIXO DO GRÁFICO ---
+       # --- BLOCO DE ANÁLISE ABAIXO DO GRÁFICO ---
     st.subheader(f"Análise ({tf_label})")
 
     tendencia_txt = "ALTA 📈" if alta else ("BAIXA 📉" if baixa else "LATERAL / INDEFINIDA ⚖️")
