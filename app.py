@@ -21,6 +21,19 @@ from plotly.subplots import make_subplots
 
 st.set_page_config(layout="wide", page_title="Painel Trader Pro")
 
+if "logado" not in st.session_state:
+    st.session_state.logado = False
+
+if not st.session_state.logado:
+    senha = st.text_input("Senha de acesso:", type="password")
+    if st.button("Entrar"):
+        if senha == "trade206":
+            st.session_state.logado = True
+            st.rerun()
+        else:
+            st.error("Senha incorreta.")
+    st.stop()
+
 st.markdown("""
     <style>
     .stApp {
