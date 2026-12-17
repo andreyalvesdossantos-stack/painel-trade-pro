@@ -39,9 +39,11 @@ st.markdown("""
         padding-left: 0.6rem !important;
         padding-right: 0.6rem !important;
     }
-    .stApp { overscroll-behavior-y: none !important;
-        background-color: #0e1117;
-        color: #f0f2f6;
+    html, body, .stApp, [data-testid="stAppViewContainer"], section.main {
+        background-color: #0e1117 !important;
+        color: #f0f2f6 !important;
+        overscroll-behavior-y: none !important;
+        overscroll-behavior: none !important;
     }
     /* Faz as colunas dividirem a tela igualmente no celular sem cortar */
     [data-testid="stHorizontalBlock"] {
