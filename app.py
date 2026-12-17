@@ -39,7 +39,7 @@ st.markdown("""
         padding-left: 0.6rem !important;
         padding-right: 0.6rem !important;
     }
-    .stApp {
+    .stApp { overscroll-behavior-y: none !important;
         background-color: #0e1117;
         color: #f0f2f6;
     }
@@ -151,7 +151,7 @@ acao = st.session_state.ticker_ativo
 # --- CONTROLES PRINCIPAIS ---
 tempo = st.radio("Gráfico", ["Diário", "Semanal", "Mensal"], horizontal=True, label_visibility="collapsed")
 
-qtd_acao = int(st.number_input("Qtd. de Ações", min_value=1, value=100, step=50))
+qtd_mão = int(st.number_input("Qtd. de Ações", min_value=1, value=100, step=50))
 auto_att = st.checkbox("Auto-atualizar (60s)", value=False)
 
 # --- FILTROS DE SINAL ---
