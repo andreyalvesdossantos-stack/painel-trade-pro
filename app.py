@@ -43,14 +43,17 @@ st.markdown("""
         background-color: #0e1117;
         color: #f0f2f6;
     }
-    /* Força colunas a ficarem lado a lado no celular (não empilha) */
+    /* Faz as colunas dividirem a tela igualmente no celular sem cortar */
     [data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-direction: row !important;
         flex-wrap: nowrap !important;
         gap: 6px !important;
     }
-    [data-testid="column"] {
+    [data-testid="stHorizontalBlock"] > div {
+        flex: 1 1 0px !important;
         min-width: 0 !important;
-        flex: 1 1 auto !important;
+        width: auto !important;
     }
     /* Textos nítidos em branco */
     label, .stCheckbox label p, [data-testid="stMetricLabel"], .stCaption {
@@ -67,7 +70,7 @@ st.markdown("""
     }
     [data-testid="stMetricValue"] {
         color: #ffffff !important;
-        font-size: 16px !important;
+        font-size: 15px !important;
         font-weight: 700 !important;
     }
     /* Botões da grade 4x2 */
@@ -76,32 +79,30 @@ st.markdown("""
         color: #ffffff !important;
         border: 1px solid #30363d;
         border-radius: 8px;
-        padding: 0.35rem 0.1rem !important;
-        font-size: 13px !important;
+        padding: 0.4rem 0.1rem !important;
+        font-size: 12px !important;
         font-weight: 700 !important;
+        width: 100% !important;
     }
     div.stButton > button:hover, div.stFormSubmitButton > button:hover, div.stButton > button[kind="primary"] {
         background-color: #2962ff !important;
         border-color: #2962ff !important;
         color: #ffffff !important;
     }
-    /* Transforma Diário/Semanal/Mensal em botões modernos */
+    /* Botões Diário/Semanal/Mensal */
     div[role="radiogroup"] {
         gap: 4px !important;
         background-color: #161b22;
-        padding: 4px;
+        padding: 6px;
         border-radius: 8px;
         border: 1px solid #30363d;
-    }
-    div[role="radiogroup"] label {
-        background-color: transparent;
-        padding: 4px 8px !important;
-        border-radius: 6px;
-        margin: 0 !important;
+        justify-content: space-around;
+        width: 100%;
     }
     div[role="radiogroup"] label p {
         color: #ffffff !important;
-        font-size: 12px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -114,23 +115,23 @@ def selecionar_papel(papel: str):
 
 st.markdown("<h3 style='margin:0 0 8px 0; color:#ffffff; font-size:20px;'>📈 Painel Trade Pro</h3>", unsafe_allow_html=True)
 
-# --- WATCHLIST RÁPIDA (GRADE 4x2 TRAVADA NA HORIZONTAL) ---
+# --- WATCHLIST RÁPIDA (GRADE 4x2) ---
 watchlist = ["PINE4", "ABEV3", "ALPA4", "BBDC4", "WEGE3", "COGN3", "JHSF3", "DIRR3"]
 
 cols_l1 = st.columns(4)
 for idx in range(4):
     papel = watchlist[idx]
     tipo = "primary" if st.session_state.ticker_ativo == papel else "secondary"
-    cols_l1[idx].button(papel, key=f"wl_{papel}", type=tipo, use_container_width=True, on_click=selecionar_papel, args=(papel,))
+    cols_l1[idx].button(papel, key=f"btn_top_{papel}", type=tipo, use_container_width=True, on_click=selecionar_papel, args=(papel,))
 
 cols_l2 = st.columns(4)
 for idx in range(4, 8):
     papel = watchlist[idx]
     tipo = "primary" if st.session_state.ticker_ativo == papel else "secondary"
-    cols_l2[idx - 4].button(papel, key=f"wl_{papel}", type=tipo, use_container_width=True, on_click=selecionar_papel, args=(papel,))
+    cols_l2[idx - 4].button(papel, key=f"btn_bot_{papel}", type=tipo, use_container_width=True, on_click=selecionar_papel, args=(papel,))
 
-# --- BUSCA + TEMPO GRÁFICO COMPACTOS ---
-with st.form(key="form_ticker", clear_on_submit=False):
+# --- BUSCA + TEMPO GRÁFICO ---
+with st.form(key="form_ticker_v2", clear_on_submit=False):
     f_col1, f_col2 = st.columns([3, 1.2])
     digitado = f_col1.text_input(
         "Buscar ticker",
@@ -150,59 +151,12 @@ acao = st.session_state.ticker_ativo
 # --- CONTROLES PRINCIPAIS ---
 tempo = st.radio("Gráfico", ["Diário", "Semanal", "Mensal"], horizontal=True, label_visibility="collapsed")
 
-c_qtd, c_auto = st.columns([1.5, 1.5])
-qtd_acao = int(c_qtd.number_input("Qtd. de Ações", min_value=1, value=100, step=50))
-auto_att = c_auto.checkbox("Auto-atualizar (60s)", value=False)
+qtd_acao = int(st.number_input("Qtd. de Ações", min_value=1, value=100, step=50))
+auto_att = st.checkbox("Auto-atualizar (60s)", value=False)
 
 # --- FILTROS DE SINAL ---
-f1, f2 = st.columns([1, 1])
-exigir_vol = f1.checkbox("Exigir Volume > MM21", value=False)
-exigir_espaco = f2.checkbox("Exigir espaço até Alvo 1", value=True)
-# --- WATCHLIST RÁPIDA (GRADE 4x2 TRAVADA NA HORIZONTAL) ---
-watchlist = ["PINE4", "ABEV3", "ALPA4", "BBDC4", "WEGE3", "COGN3", "JHSF3", "DIRR3"]
-
-cols_l1 = st.columns(4)
-for idx in range(4):
-    papel = watchlist[idx]
-    tipo = "primary" if st.session_state.ticker_ativo == papel else "secondary"
-    cols_l1[idx].button(papel, key=f"wl_{papel}", type=tipo, use_container_width=True, on_click=selecionar_papel, args=(papel,))
-
-cols_l2 = st.columns(4)
-for idx in range(4, 8):
-    papel = watchlist[idx]
-    tipo = "primary" if st.session_state.ticker_ativo == papel else "secondary"
-    cols_l2[idx - 4].button(papel, key=f"wl_{papel}", type=tipo, use_container_width=True, on_click=selecionar_papel, args=(papel,))
-
-# --- BUSCA + TEMPO GRÁFICO COMPACTOS ---
-with st.form(key="form_ticker", clear_on_submit=False):
-    f_col1, f_col2 = st.columns([3, 1.2])
-    digitado = f_col1.text_input(
-        "Buscar ticker",
-        value=st.session_state.ticker_ativo,
-        placeholder="🔍 Buscar ticker (ex: PETR4)...",
-        label_visibility="collapsed"
-    )
-    buscar_btn = f_col2.form_submit_button("Buscar", use_container_width=True)
-
-if buscar_btn or (digitado and digitado.upper().strip() != st.session_state.ticker_ativo):
-    limpo = (digitado or "").upper().strip().replace(".SA", "")
-    if limpo:
-        st.session_state.ticker_ativo = limpo
-
-acao = st.session_state.ticker_ativo
-
-# --- CONTROLES PRINCIPAIS ---
-tempo = st.radio("Gráfico", ["Diário", "Semanal", "Mensal"], horizontal=True, label_visibility="collapsed")
-
-c_qtd, c_auto = st.columns([1.5, 1.5])
-qtd_acao = int(c_qtd.number_input("Qtd. de Ações", min_value=1, value=100, step=50))
-auto_att = c_auto.checkbox("Auto-atualizar (60s)", value=False)
-
-# --- FILTROS DE SINAL ---
-f1, f2 = st.columns([1, 1])
-exigir_vol = f1.checkbox("Exigir Volume > MM21", value=False)
-exigir_espaco = f2.checkbox("Exigir espaço até Alvo 1", value=True)
-
+exigir_vol = st.checkbox("Exigir Volume > MM21", value=False)
+exigir_espaco = st.checkbox("Exigir espaço até Alvo 1", value=True)
 intervalo, periodo = {
     "Diário": ("1d", "2y"),
     "Semanal": ("1wk", "10y"),
